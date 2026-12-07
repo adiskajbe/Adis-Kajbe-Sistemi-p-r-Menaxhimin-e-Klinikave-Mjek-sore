@@ -35,13 +35,19 @@ if ($authRole === 'admin') {
             ['id' => 'appointments', 'label' => 'Terminet & Kalendari', 'url' => '/terminet/lista.php', 'icon' => 'calendar'],
             ['id' => 'patients', 'label' => 'Pacientët', 'url' => '/pacientet/lista.php', 'icon' => 'patients'],
             ['id' => 'doctors', 'label' => 'Mjekët', 'url' => '/mjeket/lista.php', 'icon' => 'doctors'],
+            ['id' => 'departments', 'label' => 'Repartet', 'url' => '/repartet/lista.php', 'icon' => 'services'],
+            ['id' => 'rooms', 'label' => 'Dhomat', 'url' => '/dhomat/lista.php', 'icon' => 'services'],
         ],
         'Kujdesi & Financat' => [
             ['id' => 'ehr', 'label' => 'Kartela Mjekësore', 'url' => '/kartela/lista.php', 'icon' => 'ehr'],
+            ['id' => 'laboratory', 'label' => 'Laboratori', 'url' => '/laboratori/lista.php', 'icon' => 'services'],
+            ['id' => 'queue', 'label' => 'Radha e Pacientëve', 'url' => '/terminet/pritja.php', 'icon' => 'calendar'],
+            ['id' => 'conversations', 'label' => 'Bisedat e pacientëve', 'url' => '/bisedat/lista.php', 'icon' => 'patients'],
             ['id' => 'billing', 'label' => 'Faturimi & Financat', 'url' => '/faturimi/lista.php', 'icon' => 'billing'],
             ['id' => 'services', 'label' => 'Katalogu i Shërbimeve', 'url' => '/faturimi/sherbimet.php', 'icon' => 'services'],
         ],
         'Administrimi' => [
+            ['id' => 'admin-settings', 'label' => 'Konfigurimi i klinikës', 'url' => '/admin/clinic_settings.php', 'icon' => 'services'],
             ['id' => 'admin-users', 'label' => 'Llogaritë & Rolet', 'url' => '/admin/users.php', 'icon' => 'users'],
             ['id' => 'admin-logs', 'label' => 'Regjistri i Kyçjeve', 'url' => '/admin/login_logs.php', 'icon' => 'shield'],
         ],
@@ -54,6 +60,8 @@ if ($authRole === 'admin') {
             ['id' => 'patients', 'label' => 'Pacientët e mi', 'url' => '/pacientet/lista.php', 'icon' => 'patients'],
             ['id' => 'ehr', 'label' => 'Kartelat Mjekësore', 'url' => '/kartela/lista.php', 'icon' => 'ehr'],
             ['id' => 'doctors', 'label' => 'Profili im', 'url' => '/mjeket/lista.php', 'icon' => 'doctors'],
+            ['id' => 'billing', 'label' => 'Pagesat e pacientëve', 'url' => '/faturimi/lista.php', 'icon' => 'billing'],
+            ['id' => 'laboratory', 'label' => 'Laboratori', 'url' => '/laboratori/lista.php', 'icon' => 'services'],
         ],
     ];
 } elseif ($authRole === 'recepsionist') {
@@ -64,6 +72,10 @@ if ($authRole === 'admin') {
             ['id' => 'patients', 'label' => 'Pacientët', 'url' => '/pacientet/lista.php', 'icon' => 'patients'],
             ['id' => 'doctors', 'label' => 'Mjekët', 'url' => '/mjeket/lista.php', 'icon' => 'doctors'],
             ['id' => 'billing', 'label' => 'Faturimi & Arkëtimi', 'url' => '/faturimi/lista.php', 'icon' => 'billing'],
+            ['id' => 'queue', 'label' => 'Radha e pacientëve', 'url' => '/terminet/pritja.php', 'icon' => 'calendar'],
+            ['id' => 'rooms', 'label' => 'Dhomat', 'url' => '/dhomat/lista.php', 'icon' => 'services'],
+            ['id' => 'laboratory', 'label' => 'Laboratori', 'url' => '/laboratori/lista.php', 'icon' => 'services'],
+            ['id' => 'conversations', 'label' => 'Bisedat e pacientëve', 'url' => '/bisedat/lista.php', 'icon' => 'patients'],
         ],
     ];
 } elseif ($authRole === 'pacient') {
@@ -74,6 +86,7 @@ if ($authRole === 'admin') {
             ['id' => 'ehr', 'label' => 'Historia Mjekësore', 'url' => '/kartela/lista.php', 'icon' => 'ehr'],
             ['id' => 'billing', 'label' => 'Faturat e mia', 'url' => '/faturimi/lista.php', 'icon' => 'billing'],
             ['id' => 'doctors', 'label' => 'Mjekët e Klinikës', 'url' => '/mjeket/lista.php', 'icon' => 'doctors'],
+            ['id' => 'laboratory', 'label' => 'Rezultatet laboratorike', 'url' => '/laboratori/lista.php', 'icon' => 'services'],
         ],
     ];
 }
@@ -91,13 +104,18 @@ $icons = [
 ];
 
 $unreadNotifications = 0;
+$notificationPreview = [];
 if (isset($pdo) && $pdo instanceof PDO && $authUser) {
     try {
         $nStmt = $pdo->prepare('SELECT COUNT(*) FROM njoftime WHERE id_perdorues = :uid AND lexuar = 0');
         $nStmt->execute(['uid' => (int) $authUser['id']]);
         $unreadNotifications = (int) $nStmt->fetchColumn();
+        $previewStmt = $pdo->prepare('SELECT id_njoftimi, titulli, mesazhi, tipi, lexuar, krijuar_me FROM njoftime WHERE id_perdorues = :uid ORDER BY krijuar_me DESC, id_njoftimi DESC LIMIT 5');
+        $previewStmt->execute(['uid' => (int) $authUser['id']]);
+        $notificationPreview = $previewStmt->fetchAll();
     } catch (Throwable $exception) {
         $unreadNotifications = 0;
+        $notificationPreview = [];
     }
 }
 ?>
@@ -175,9 +193,24 @@ if (isset($pdo) && $pdo instanceof PDO && $authUser) {
                             <span aria-hidden="true">+</span> Vizitë EHR
                         </a>
                     <?php endif; ?>
-                    <?php if ($unreadNotifications > 0): ?>
-                        <span class="topbar-notif" title="Njoftime të palexuara"><?= h($unreadNotifications) ?> njoftime</span>
-                    <?php endif; ?>
+                    <div class="notification-widget" data-notifications>
+                        <button class="topbar-notif" type="button" data-notifications-toggle aria-controls="notification-popover" aria-expanded="false" title="Hap njoftimet" aria-label="<?= $unreadNotifications > 0 ? h('Njoftimet, ' . $unreadNotifications . ' të palexuara') : 'Hap njoftimet' ?>">
+                            <svg class="notification-bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                            <?php if ($unreadNotifications > 0): ?><span class="notification-count"><?= h($unreadNotifications > 99 ? '99+' : $unreadNotifications) ?></span><?php endif; ?>
+                        </button>
+                        <section class="notification-popover" id="notification-popover" data-notifications-panel aria-label="Njoftimet e fundit" hidden>
+                            <div class="notification-popover-head"><strong>Njoftimet</strong><span><?= h($unreadNotifications) ?> të palexuara</span></div>
+                            <?php foreach ($notificationPreview as $notice): ?>
+                                <a class="notification-preview <?= (int) $notice['lexuar'] === 0 ? 'is-unread' : '' ?>" href="<?= h(APP_BASE_URL) ?>/njoftimet/lista.php?id=<?= h($notice['id_njoftimi']) ?>">
+                                    <strong><?= h($notice['titulli']) ?></strong>
+                                    <small><?= h(format_date_sq($notice['krijuar_me'], 'd.m.Y H:i')) ?><?= (int) $notice['lexuar'] === 0 ? ' · E palexuar' : '' ?></small>
+                                    <span><?= h($notice['mesazhi']) ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                            <?php if (!$notificationPreview): ?><p class="notification-empty">Nuk ka njoftime.</p><?php endif; ?>
+                            <a class="notification-all-link" href="<?= h(APP_BASE_URL) ?>/njoftimet/lista.php">Shiko të gjitha →</a>
+                        </section>
+                    </div>
                     <?php if (!$localAuthBypass): ?>
                     <form class="logout-form" action="<?= h(APP_BASE_URL) ?>/logout.php" method="post">
                         <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">

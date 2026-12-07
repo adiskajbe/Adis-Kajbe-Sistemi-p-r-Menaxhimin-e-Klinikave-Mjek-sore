@@ -28,5 +28,5 @@ if (!defined('APP_BASE_URL')) {
 }
 
 if (!defined('APP_LOCAL_AUTH_BYPASS')) {
-    define('APP_LOCAL_AUTH_BYPASS', false); // Set true only for temporary localhost development.
+    define('APP_LOCAL_AUTH_BYPASS', false); 
 }

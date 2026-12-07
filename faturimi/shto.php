@@ -190,6 +190,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
             ]);
             $invoiceId = (int) $pdo->lastInsertId();
 
+            if ($paidAmount > 0) {
+                $paymentIns = $pdo->prepare(
+                    'INSERT INTO pagesa (id_fatura, id_perdorues, shuma, metoda_pageses, data_pageses, pershkrimi)
+                     VALUES (:invoice_id, :user_id, :amount, :method, NOW(), :description)'
+                );
+                $paymentIns->execute([
+                    'invoice_id' => $invoiceId,
+                    'user_id' => (int) ($authUser['id'] ?? 0) ?: null,
+                    'amount' => $paidAmount,
+                    'method' => $paymentMethod,
+                    'description' => 'Pagesë fillestare në faturë',
+                ]);
+            }
+
             $itemIns = $pdo->prepare(
                 'INSERT INTO fatura_artikuj (id_fatura, id_sherbimi, pershkrimi, sasia, cmimi_njesi, nentotali)
                  VALUES (:fid, :sid, :desc, :qty, :price, :sub)'

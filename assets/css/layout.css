@@ -235,13 +235,102 @@
     flex-shrink: 0;
 }
 
+.notification-widget { position: relative; }
+
 .topbar-notif {
-    background: var(--status-amber-bg);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    background: var(--bg-surface);
     color: var(--status-amber-text);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 4px 10px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.topbar-notif:hover,
+.topbar-notif:focus-visible {
+    background: var(--status-amber-bg);
+    outline: 2px solid var(--status-amber-text);
+    outline-offset: 2px;
+}
+
+.notification-bell-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 2px solid var(--bg-surface);
     border-radius: var(--radius-pill);
+    background: #dc2626;
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.notification-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 80;
+    width: min(380px, calc(100vw - 32px));
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-md);
+}
+.notification-popover[hidden] { display: none; }
+.notification-popover-head { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+.notification-popover-head span { color: var(--text-muted); font-size: .78rem; }
+.notification-preview { display: grid; gap: 4px; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); text-decoration: none; }
+.notification-preview:hover,
+.notification-preview:focus-visible { background: var(--bg-surface-muted); }
+.notification-preview.is-unread { background: var(--status-amber-bg); }
+.notification-preview strong { overflow-wrap: anywhere; }
+.notification-preview small { color: var(--text-muted); font-size: .75rem; }
+.notification-preview span { color: var(--text-secondary); font-size: .84rem; overflow-wrap: anywhere; }
+.notification-all-link { display: block; padding: 12px 16px; color: var(--brand-primary); font-weight: 600; font-size: .86rem; text-decoration: none; }
+.notification-all-link:hover { text-decoration: underline; }
+.notification-empty { margin: 0; padding: 18px 16px; color: var(--text-muted); text-align: center; }
+
+.notification-list { display: grid; gap: 10px; }
+.notification-entry { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.notification-entry.is-unread { border-color: var(--status-amber-text); background: var(--status-amber-bg); }
+.notification-entry summary { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; list-style-position: inside; }
+.notification-entry summary::marker { color: var(--brand-primary); }
+.notification-entry-main { display: grid; gap: 4px; min-width: 0; }
+.notification-entry-main strong { overflow-wrap: anywhere; }
+.notification-entry-main small { color: var(--text-muted); font-size: .8rem; }
+.notification-entry-state { color: var(--text-muted); font-size: .78rem; white-space: nowrap; }
+.notification-entry-body { padding: 0 16px 14px 36px; }
+.notification-entry-body p { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 650px) {
+    .notification-entry summary { align-items: flex-start; flex-direction: column; gap: 5px; }
+    .notification-entry-body { padding-left: 16px; }
 }
 
 .page-shell {

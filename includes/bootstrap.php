@@ -40,6 +40,10 @@ if ($basePrefix !== '/' && strpos($scriptPath, $basePrefix) === 0) {
 $scriptPath = ltrim($scriptPath, '/');
 $isPublicPage = in_array($scriptPath, $publicPages, true);
 
+if (!$isPublicPage && !empty($_SESSION['require_reauthentication'])) {
+    redirect_to('/login.php?reauth=1');
+}
+
 $localHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
 if (preg_match('/^\[([0-9a-f:]+)\](?::\d+)?$/i', $localHost, $hostMatch) === 1) {
     $localHost = '[' . strtolower($hostMatch[1]) . ']';
@@ -177,12 +181,17 @@ $allowedRoutes = [
         'pacientet/lista.php',
         'pacientet/profili.php',
         'mjeket/lista.php',
+        'mjeket/profili.php',
+        'njoftimet/lista.php',
         'terminet/lista.php',
         'terminet/statusi.php',
         'kartela/lista.php',
         'kartela/shto.php',
         'kartela/shiko.php',
         'kartela/ndrysho.php',
+        'faturimi/lista.php',
+        'faturimi/shiko.php',
+        'laboratori/lista.php',
         'api/terminet.php',
         'change_password.php',
         'logout.php',
@@ -200,6 +209,11 @@ $allowedRoutes = [
         'terminet/shto.php',
         'terminet/anulo.php',
         'terminet/statusi.php',
+        'terminet/pritja.php',
+        'dhomat/lista.php',
+        'laboratori/lista.php',
+        'bisedat/lista.php',
+        'njoftimet/lista.php',
         'faturimi/lista.php',
         'faturimi/shto.php',
         'faturimi/shiko.php',
@@ -217,9 +231,12 @@ $allowedRoutes = [
         'terminet/anulo.php',
         'kartela/lista.php',
         'kartela/shiko.php',
+        'laboratori/lista.php',
         'faturimi/lista.php',
         'faturimi/shiko.php',
         'api/terminet.php',
+        'api/chatbot.php',
+        'njoftimet/lista.php',
         'change_password.php',
         'logout.php',
     ],

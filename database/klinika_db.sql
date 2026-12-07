@@ -37,6 +37,17 @@ CREATE TABLE IF NOT EXISTS mjeku (
   KEY idx_mjeku_emri (emri, mbiemri)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS reparti (
+  id_reparti INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  emri VARCHAR(120) NOT NULL,
+  id_mjeku INT UNSIGNED NOT NULL,
+  krijuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_reparti),
+  UNIQUE KEY uq_reparti_emri (emri),
+  UNIQUE KEY uq_reparti_mjeku (id_mjeku),
+  CONSTRAINT fk_reparti_mjeku FOREIGN KEY (id_mjeku) REFERENCES mjeku (id_mjeku) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS sherbimet_klinike (
   id_sherbimi INT UNSIGNED NOT NULL AUTO_INCREMENT,
   emri VARCHAR(150) NOT NULL,
@@ -201,3 +212,110 @@ CREATE TABLE IF NOT EXISTS njoftime (
   KEY idx_njoftime_user_lexuar (id_perdorues, lexuar, krijuar_me),
   CONSTRAINT fk_njoftime_perdorues FOREIGN KEY (id_perdorues) REFERENCES perdorues (id_perdorues) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pagesa (
+  id_pagesa INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_fatura INT UNSIGNED NOT NULL,
+  id_perdorues INT UNSIGNED NULL,
+  shuma DECIMAL(10,2) NOT NULL,
+  metoda_pageses ENUM('cash', 'karte', 'transferte', 'sigurim') NOT NULL DEFAULT 'cash',
+  data_pageses DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  pershkrimi VARCHAR(190) NULL,
+  PRIMARY KEY (id_pagesa),
+  KEY idx_pagesa_fatura_data (id_fatura, data_pageses),
+  CONSTRAINT fk_pagesa_fatura FOREIGN KEY (id_fatura) REFERENCES fatura (id_fatura) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_pagesa_user FOREIGN KEY (id_perdorues) REFERENCES perdorues (id_perdorues) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS dhoma_klinike (
+  id_dhome INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nr_dhome VARCHAR(10) NOT NULL,
+  id_reparti INT UNSIGNED NULL,
+  id_mjeku INT UNSIGNED NULL,
+  id_pacienti INT UNSIGNED NULL,
+  id_termini INT UNSIGNED NULL,
+  lloji VARCHAR(60) NOT NULL DEFAULT 'Kabinet',
+  statusi ENUM('e_lire', 'e_zene', 'ne_pastrimi') NOT NULL DEFAULT 'e_lire',
+  krijuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  perditesuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_dhome),
+  UNIQUE KEY uq_dhoma_nr (nr_dhome),
+  UNIQUE KEY uq_dhoma_pacient (id_pacienti),
+  UNIQUE KEY uq_dhoma_termin (id_termini),
+  KEY idx_dhoma_status_repart (statusi, id_reparti),
+  CONSTRAINT fk_dhoma_repart FOREIGN KEY (id_reparti) REFERENCES reparti (id_reparti) ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_dhoma_doctor FOREIGN KEY (id_mjeku) REFERENCES mjeku (id_mjeku) ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_dhoma_patient FOREIGN KEY (id_pacienti) REFERENCES pacienti (id_pacienti) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_dhoma_appointment FOREIGN KEY (id_termini) REFERENCES termini (id_termini) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pritja_pacientit (
+  id_radha INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_termini INT UNSIGNED NOT NULL,
+  statusi ENUM('ne_pritje', 'ne_kontroll', 'perfunduar', 'anuluar') NOT NULL DEFAULT 'ne_pritje',
+  ardhur_me DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  filluar_kontrolli DATETIME NULL,
+  perfunduar_me DATETIME NULL,
+  perditesuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_radha),
+  UNIQUE KEY uq_radha_termini (id_termini),
+  KEY idx_radha_status_ardhur (statusi, ardhur_me),
+  CONSTRAINT fk_radha_termini FOREIGN KEY (id_termini) REFERENCES termini (id_termini) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS biseda (
+  id_biseda INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_pacienti INT UNSIGNED NOT NULL,
+  statusi ENUM('hapur', 'mbyllur') NOT NULL DEFAULT 'hapur',
+  kerkon_recepcionista TINYINT(1) NOT NULL DEFAULT 0,
+  krijuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  perditesuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  mbyllur_me DATETIME NULL,
+  PRIMARY KEY (id_biseda),
+  KEY idx_biseda_status (statusi, kerkon_recepcionista, perditesuar_me),
+  KEY idx_biseda_pacient (id_pacienti, perditesuar_me),
+  CONSTRAINT fk_biseda_patient FOREIGN KEY (id_pacienti) REFERENCES pacienti (id_pacienti) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS biseda_mesazhe (
+  id_mesazhi BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_biseda INT UNSIGNED NOT NULL,
+  id_perdorues INT UNSIGNED NULL,
+  roli_derguesit ENUM('pacient', 'recepsionist', 'bot') NOT NULL,
+  mesazhi TEXT NOT NULL,
+  krijuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_mesazhi),
+  KEY idx_mesazhe_biseda (id_biseda, krijuar_me),
+  CONSTRAINT fk_mesazhe_biseda FOREIGN KEY (id_biseda) REFERENCES biseda (id_biseda) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_mesazhe_user FOREIGN KEY (id_perdorues) REFERENCES perdorues (id_perdorues) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS analizat_laboratorike (
+  id_analiza INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_pacienti INT UNSIGNED NOT NULL,
+  id_mjeku INT UNSIGNED NOT NULL,
+  id_termini INT UNSIGNED NULL,
+  id_kerkuar_nga INT UNSIGNED NULL,
+  emri_analizes VARCHAR(150) NOT NULL,
+  data_kerkese DATE NOT NULL,
+  statusi ENUM('ne_pritje', 'ne_proces', 'perfunduar') NOT NULL DEFAULT 'ne_pritje',
+  rezultati TEXT NULL,
+  krijuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  perditesuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_analiza),
+  KEY idx_lab_pacient_data (id_pacienti, data_kerkese),
+  KEY idx_lab_mjek_status (id_mjeku, statusi),
+  CONSTRAINT fk_lab_patient FOREIGN KEY (id_pacienti) REFERENCES pacienti (id_pacienti) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_lab_doctor FOREIGN KEY (id_mjeku) REFERENCES mjeku (id_mjeku) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_lab_appointment FOREIGN KEY (id_termini) REFERENCES termini (id_termini) ON UPDATE CASCADE ON DELETE SET NULL,
+  CONSTRAINT fk_lab_user FOREIGN KEY (id_kerkuar_nga) REFERENCES perdorues (id_perdorues) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS konfigurime_klinike (
+    celesi VARCHAR(60) NOT NULL,
+    vlera TEXT NOT NULL,
+    perditesuar_me TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (celesi)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO konfigurime_klinike (celesi, vlera) VALUES ('orari_klinikes', '');

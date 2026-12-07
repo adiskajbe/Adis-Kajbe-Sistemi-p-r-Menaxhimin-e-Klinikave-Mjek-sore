@@ -11,6 +11,7 @@ $patientCount = 0;
 $upcomingCount = 0;
 $todayCount = 0;
 $ehrMonthCount = 0;
+$paidAmount = 0.0;
 
 if ($pdo instanceof PDO && $doctorId > 0) {
     try {
@@ -29,6 +30,14 @@ if ($pdo instanceof PDO && $doctorId > 0) {
         $q4 = $pdo->prepare("SELECT COUNT(*) FROM kartela_mjekesore WHERE id_mjeku = :doctor_id AND YEAR(data_vizites) = YEAR(CURDATE()) AND MONTH(data_vizites) = MONTH(CURDATE())");
         $q4->execute(['doctor_id' => $doctorId]);
         $ehrMonthCount = (int) $q4->fetchColumn();
+
+        $q5 = $pdo->prepare(
+            "SELECT COALESCE(SUM(f.shuma_paguar), 0)
+             FROM fatura f INNER JOIN termini t ON t.id_termini = f.id_termini
+             WHERE t.id_mjeku = :doctor_id AND f.statusi <> 'anuluar'"
+        );
+        $q5->execute(['doctor_id' => $doctorId]);
+        $paidAmount = (float) $q5->fetchColumn();
 
         $list = $pdo->prepare(
             "SELECT t.id_termini, t.id_pacienti, t.data_ora, t.statusi, t.lloji_vizites, t.arsyeja,
@@ -72,6 +81,12 @@ include __DIR__ . '/../includes/header.php';
         <article class="kpi-card"><span class="kpi-label">Termine të ardhshme</span><strong class="kpi-value tabular-nums"><?= h($upcomingCount) ?></strong><span class="kpi-meta">Të planifikuara dhe në pritje</span></article>
         <article class="kpi-card"><span class="kpi-label">Pacientët e mi</span><strong class="kpi-value tabular-nums"><?= h($patientCount) ?></strong><span class="kpi-meta">Të lidhur me vizitat tuaja</span></article>
         <article class="kpi-card"><span class="kpi-label">Kartela EHR këtë muaj</span><strong class="kpi-value tabular-nums"><?= h($ehrMonthCount) ?></strong><span class="kpi-meta">Dokumentime klinike</span></article>
+    </section>
+
+    <section class="content-card mt-section doctor-payment-summary">
+        <div><p class="eyebrow">ARKËTIMET E VIZITAVE TUAJA</p><h2>Shuma e paguar</h2><p class="muted">Totali i pagesave të regjistruara për faturat e lidhura me terminet tuaja.</p></div>
+        <strong class="kpi-value tabular-nums"><?= h(format_money($paidAmount)) ?></strong>
+        <a class="button button-secondary" href="<?= h(APP_BASE_URL) ?>/faturimi/lista.php">Filtro pagesat</a>
     </section>
 
     <section class="dashboard-split">

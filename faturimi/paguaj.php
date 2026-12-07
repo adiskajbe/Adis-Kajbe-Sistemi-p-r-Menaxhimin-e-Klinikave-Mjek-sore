@@ -88,6 +88,17 @@ try {
         'id' => $id,
     ]);
 
+    $paymentInsert = $pdo->prepare(
+        'INSERT INTO pagesa (id_fatura, id_perdorues, shuma, metoda_pageses, data_pageses)
+         VALUES (:invoice_id, :user_id, :amount, :method, NOW())'
+    );
+    $paymentInsert->execute([
+        'invoice_id' => $id,
+        'user_id' => (int) (current_auth_user()['id'] ?? 0) ?: null,
+        'amount' => $payment,
+        'method' => $method,
+    ]);
+
     $uStmt = $pdo->prepare('SELECT id_perdorues FROM perdorues WHERE id_pacienti = :pid LIMIT 1');
     $uStmt->execute(['pid' => $invoice['id_pacienti']]);
     $pUserId = $uStmt->fetchColumn();

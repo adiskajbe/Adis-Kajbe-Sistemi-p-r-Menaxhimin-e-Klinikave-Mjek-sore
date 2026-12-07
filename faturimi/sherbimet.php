@@ -6,6 +6,7 @@ $pageTitle = 'Katalogu i shërbimeve';
 $activePage = 'services';
 $services = [];
 $errors = [];
+$serviceCategories = ['Konsultë', 'Mjekësi familjare', 'Kardiologji', 'Pediatri', 'Gjinekologji', 'Stomatologji', 'Dermatologji', 'Laborator', 'Diagnostikë', 'Tjetër'];
 $values = ['emri' => '', 'kategoria' => 'Konsultë', 'cmimi' => '30.00', 'kohezgjatja_min' => '30'];
 $flash = take_flash();
 
@@ -33,8 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo instanceof PDO) {
             if ($values['emri'] === '' || mb_strlen($values['emri']) > 150) {
                 $errors[] = 'Emri i shërbimit është i detyrueshëm (deri në 150 karaktere).';
             }
-            if ($values['kategoria'] === '' || mb_strlen($values['kategoria']) > 80) {
-                $errors[] = 'Kategoria është e detyrueshme (deri në 80 karaktere).';
+            if (!in_array($values['kategoria'], $serviceCategories, true)) {
+                $errors[] = 'Zgjidhni një kategori nga lista.';
             }
             if (!is_numeric($priceRaw) || (float) $priceRaw < 0 || (float) $priceRaw > 50000) {
                 $errors[] = 'Çmimi duhet të jetë një vlerë e vlefshme pozitive.';
@@ -105,7 +106,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
             <div class="form-field">
                 <label for="kategoria">Kategoria *</label>
-                <input id="kategoria" name="kategoria" type="text" required maxlength="80" value="<?= h($values['kategoria']) ?>">
+                <select id="kategoria" name="kategoria" required><?php foreach ($serviceCategories as $category): ?><option value="<?= h($category) ?>" <?= $values['kategoria'] === $category ? 'selected' : '' ?>><?= h($category) ?></option><?php endforeach; ?></select>
             </div>
             <div class="form-field">
                 <label for="cmimi">Çmimi (€) *</label>

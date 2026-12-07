@@ -30,7 +30,7 @@ try {
     }
 } catch (Throwable $exception) {
     error_log('Fshirja e mjekut dështoi: ' . $exception->getMessage());
-    set_flash('error', 'Mjeku nuk mund të fshihet. Kontrolloni nëse ka termine të lidhura.');
+    set_flash('error', 'Mjeku nuk mund të fshihet nëse ka termine ose është caktuar në një repart.');
 }
 
 redirect_to('/mjeket/lista.php');

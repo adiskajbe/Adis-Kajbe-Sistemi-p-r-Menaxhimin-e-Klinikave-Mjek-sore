@@ -15,6 +15,12 @@
     justify-content: center;
 }
 
+.finance-chart { display: grid; gap: 14px; }
+.finance-chart-row { display: grid; gap: 5px; min-width: 0; }
+.finance-chart-label { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.finance-chart-label strong { font-size: .84rem; font-variant-numeric: tabular-nums; text-align: right; }
+.finance-chart progress { display: block; width: 100%; height: 12px; accent-color: var(--brand-primary); }
+
 .clinic-bar-svg {
     width: 100%;
     height: auto;
@@ -141,6 +147,79 @@
     font-size: 0.85rem;
     color: var(--text-muted);
     font-weight: 600;
+}
+
+.doctor-payment-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.doctor-payment-summary h2 { margin: 0 0 4px; }
+.doctor-payment-summary p:not(.eyebrow) { margin: 0; }
+.doctor-payment-summary .kpi-value { white-space: nowrap; }
+
+@media (max-width: 650px) {
+    .doctor-payment-summary { align-items: flex-start; flex-direction: column; }
+}
+
+.room-metadata-form,
+.room-occupancy-form,
+.queue-status-form,
+.lab-update-form {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr);
+    gap: 7px;
+    min-width: 260px;
+}
+
+.room-metadata-form select,
+.room-occupancy-form select,
+.queue-status-form select,
+.lab-update-form select,
+.lab-update-form textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font: inherit;
+    font-size: .82rem;
+}
+
+.room-occupancy-form button,
+.room-metadata-form button,
+.queue-status-form button,
+.lab-update-form button { justify-self: start; }
+.lab-update-form textarea { grid-column: 1 / -1; resize: vertical; }
+
+.room-status-e_lire,
+.queue-status-perfunduar,
+.lab-status-perfunduar { color: #166534; background: #dcfce7; }
+.room-status-e_zene,
+.queue-status-ne_kontroll,
+.lab-status-ne_proces { color: #1d4ed8; background: #dbeafe; }
+.room-status-ne_pastrimi,
+.queue-status-ne_pritje,
+.lab-status-ne_pritje { color: #92400e; background: #fef3c7; }
+.queue-status-anuluar { color: #991b1b; background: #fee2e2; }
+
+.conversation-history { display: flex; flex-direction: column; gap: 10px; }
+.conversation-message { max-width: 760px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-canvas); }
+.conversation-message p { margin: 5px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversation-pacient { align-self: flex-start; }
+.conversation-recepsionist { align-self: flex-end; border-color: var(--brand-primary); background: var(--brand-primary-soft); }
+.conversation-bot { align-self: flex-start; }
+.lab-result { max-width: 420px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 650px) {
+    .room-metadata-form,
+    .room-occupancy-form,
+    .queue-status-form,
+    .lab-update-form { grid-template-columns: 1fr; min-width: 220px; }
+    .lab-update-form textarea { grid-column: auto; }
 }
 
 .calendar-week {

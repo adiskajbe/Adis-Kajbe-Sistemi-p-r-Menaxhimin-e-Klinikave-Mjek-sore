@@ -9,6 +9,8 @@ $patientProfile = null;
 $appointments = [];
 $recentRecords = [];
 $invoices = [];
+$labResults = [];
+$paymentHistory = [];
 $upcomingCount = 0;
 $ehrCount = 0;
 $unpaidBalance = 0.0;
@@ -55,6 +57,22 @@ if ($pdo instanceof PDO && $patientId > 0) {
         );
         $invQuery->execute(['patient_id' => $patientId]);
         $invoices = $invQuery->fetchAll();
+
+        $labQuery = $pdo->prepare(
+            'SELECT a.emri_analizes, a.data_kerkese, a.statusi, a.rezultati, m.emri AS mjek_emri, m.mbiemri AS mjek_mbiemri
+             FROM analizat_laboratorike a INNER JOIN mjeku m ON m.id_mjeku = a.id_mjeku
+             WHERE a.id_pacienti = :patient_id ORDER BY a.data_kerkese DESC, a.id_analiza DESC LIMIT 10'
+        );
+        $labQuery->execute(['patient_id' => $patientId]);
+        $labResults = $labQuery->fetchAll();
+
+        $paymentsQuery = $pdo->prepare(
+            'SELECT pg.shuma, pg.metoda_pageses, pg.data_pageses, pg.pershkrimi, f.nr_fatures
+             FROM pagesa pg INNER JOIN fatura f ON f.id_fatura = pg.id_fatura
+             WHERE f.id_pacienti = :patient_id ORDER BY pg.data_pageses DESC, pg.id_pagesa DESC LIMIT 10'
+        );
+        $paymentsQuery->execute(['patient_id' => $patientId]);
+        $paymentHistory = $paymentsQuery->fetchAll();
     } catch (Throwable $exception) {
         error_log('Paneli i pacientit nuk u lexua: ' . $exception->getMessage());
     }
@@ -131,6 +149,38 @@ include __DIR__ . '/../includes/header.php';
                 </tbody>
             </table></div>
         </article>
+    </section>
+
+    <section class="content-card mt-section">
+        <div class="card-heading"><div><p class="eyebrow">LABORATORI</p><h2>Analizat dhe rezultatet e mia</h2></div><a class="text-link" href="<?= h(APP_BASE_URL) ?>/laboratori/lista.php">Të gjitha analizat →</a></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Data</th><th>Analiza</th><th>Mjeku</th><th>Statusi</th><th>Rezultati</th></tr></thead>
+            <tbody>
+            <?php foreach ($labResults as $labResult): ?>
+                <tr>
+                    <td class="tabular-nums"><?= h(format_date_sq($labResult['data_kerkese'])) ?></td>
+                    <td><strong><?= h($labResult['emri_analizes']) ?></strong></td>
+                    <td><?= h($labResult['mjek_emri'] . ' ' . $labResult['mjek_mbiemri']) ?></td>
+                    <td><span class="status-pill lab-status-<?= h($labResult['statusi']) ?>"><?= h(['ne_pritje' => 'Në pritje', 'ne_proces' => 'Në proces', 'perfunduar' => 'Përfunduar'][$labResult['statusi']] ?? $labResult['statusi']) ?></span></td>
+                    <td><?php if ($labResult['statusi'] === 'perfunduar'): ?><div class="lab-result"><?= nl2br(h($labResult['rezultati'] ?? '')) ?></div><?php else: ?><span class="muted">Rezultati nuk është gati</span><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (!$labResults): ?><tr><td class="empty-state" colspan="5">Nuk keni analiza laboratorike të regjistruara.</td></tr><?php endif; ?>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="content-card mt-section">
+        <div class="card-heading"><div><p class="eyebrow">HISTORIKU FINANCIAR</p><h2>Pagesat e mia</h2></div><a class="text-link" href="<?= h(APP_BASE_URL) ?>/faturimi/lista.php">Të gjitha faturat →</a></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Data</th><th>Fatura</th><th>Shuma</th><th>Metoda</th><th>Përshkrimi</th></tr></thead>
+            <tbody>
+            <?php foreach ($paymentHistory as $payment): ?>
+                <tr><td class="tabular-nums"><?= h(format_date_sq($payment['data_pageses'], 'd.m.Y H:i')) ?></td><td><?= h($payment['nr_fatures']) ?></td><td class="tabular-nums"><strong><?= h(format_money($payment['shuma'])) ?></strong></td><td><?= h(payment_method_label($payment['metoda_pageses'])) ?></td><td><?= h($payment['pershkrimi'] ?: '—') ?></td></tr>
+            <?php endforeach; ?>
+            <?php if (!$paymentHistory): ?><tr><td class="empty-state" colspan="5">Nuk ka pagesa të regjistruara.</td></tr><?php endif; ?>
+            </tbody>
+        </table></div>
     </section>
 
     <section class="content-card mt-section">

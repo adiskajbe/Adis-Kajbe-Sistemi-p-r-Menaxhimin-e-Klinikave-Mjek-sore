@@ -19,14 +19,14 @@ $isPatientForm = auth_user_has_role('pacient');
         <input type="hidden" name="id" value="<?= h($id ?? '') ?>">
         <div class="form-grid">
             <?php if ($isPatientForm): ?>
-            <div class="form-field"><span class="form-label">Profili juaj</span><div class="patient-profile-inline"><strong><?= h($patients[0]['emri'] . ' ' . $patients[0]['mbiemri']) ?></strong><small>Termini lidhet me këtë profil.</small></div></div>
+            <div class="form-field"><span class="form-label">Profili i pacientit</span><div class="patient-profile-inline"><strong><?= h($patients[0]['emri'] . ' ' . $patients[0]['mbiemri']) ?></strong><small>Më poshtë zgjidhni mjekun për këtë termin.</small></div></div>
             <?php else: ?><div class="form-field"><label for="id_pacienti">Pacienti <span>*</span></label>
                 <select id="id_pacienti" name="id_pacienti" required><option value="">Zgjidhni pacientin</option>
                     <?php foreach ($patients as $patient): ?><option value="<?= h($patient['id_pacienti']) ?>" <?= (int) $values['id_pacienti'] === (int) $patient['id_pacienti'] ? 'selected' : '' ?>><?= h($patient['emri'] . ' ' . $patient['mbiemri']) ?></option><?php endforeach; ?>
                 </select>
             </div><?php endif; ?>
-            <div class="form-field"><label for="id_mjeku">Mjeku <span>*</span></label>
-                <select id="id_mjeku" name="id_mjeku" required><option value="">Zgjidhni mjekun</option>
+            <div class="form-field"><label for="id_mjeku">Zgjidhni mjekun <span>*</span></label>
+                <select id="id_mjeku" name="id_mjeku" required><option value="">Zgjidhni mjekun për këtë termin</option>
                     <?php foreach ($doctors as $doctor): ?><option value="<?= h($doctor['id_mjeku']) ?>" <?= (int) $values['id_mjeku'] === (int) $doctor['id_mjeku'] ? 'selected' : '' ?>><?= h($doctor['emri'] . ' ' . $doctor['mbiemri'] . ' · ' . $doctor['specializimi']) ?></option><?php endforeach; ?>
                 </select>
             </div>

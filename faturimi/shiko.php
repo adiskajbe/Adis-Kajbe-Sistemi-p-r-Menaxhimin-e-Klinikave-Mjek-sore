@@ -8,6 +8,7 @@ $canManage = auth_user_has_role('admin', 'recepsionist');
 $authUser = current_auth_user();
 $invoice = null;
 $invoiceItems = [];
+$paymentHistory = [];
 $error = '';
 
 if (!$id || $id < 1) {
@@ -38,6 +39,9 @@ if (!$id || $id < 1) {
             $itemStmt = $pdo->prepare('SELECT * FROM fatura_artikuj WHERE id_fatura = :fid ORDER BY id_artikulli ASC');
             $itemStmt->execute(['fid' => $id]);
             $invoiceItems = $itemStmt->fetchAll();
+            $paymentStmt = $pdo->prepare('SELECT shuma, metoda_pageses, data_pageses, pershkrimi FROM pagesa WHERE id_fatura = :fid ORDER BY data_pageses DESC, id_pagesa DESC');
+            $paymentStmt->execute(['fid' => $id]);
+            $paymentHistory = $paymentStmt->fetchAll();
         }
     } catch (Throwable $exception) {
         error_log('Leximi i faturës dështoi: ' . $exception->getMessage());
@@ -140,6 +144,19 @@ include __DIR__ . '/../includes/header.php';
             </table>
         </div>
     </article>
+
+    <section class="content-card mt-section">
+        <div class="card-heading"><div><p class="eyebrow">HISTORIKU I PAGESAVE</p><h2>Pagesat e regjistruara</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Data</th><th>Shuma</th><th>Metoda</th><th>Përshkrimi</th></tr></thead>
+            <tbody>
+            <?php foreach ($paymentHistory as $paymentEntry): ?>
+                <tr><td class="tabular-nums"><?= h(format_date_sq($paymentEntry['data_pageses'], 'd.m.Y H:i')) ?></td><td class="tabular-nums"><strong><?= h(format_money($paymentEntry['shuma'])) ?></strong></td><td><?= h(payment_method_label($paymentEntry['metoda_pageses'])) ?></td><td><?= h($paymentEntry['pershkrimi'] ?: '—') ?></td></tr>
+            <?php endforeach; ?>
+            <?php if (!$paymentHistory): ?><tr><td class="empty-state" colspan="4">Nuk ka pagesa të regjistruara.</td></tr><?php endif; ?>
+            </tbody>
+        </table></div>
+    </section>
 
     <?php if ($canManage && in_array($invoice['statusi'], ['papaguar', 'pjeserisht'], true)): ?>
         <section class="content-card mt-section no-print">

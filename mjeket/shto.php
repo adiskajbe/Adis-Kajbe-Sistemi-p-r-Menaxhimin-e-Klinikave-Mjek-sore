@@ -48,10 +48,10 @@ include __DIR__ . '/../includes/header.php';
     <div class="form-grid">
         <div class="form-field"><label for="emri">Emri <span>*</span></label><input id="emri" name="emri" maxlength="100" value="<?= h($values['emri']) ?>" required></div>
         <div class="form-field"><label for="mbiemri">Mbiemri <span>*</span></label><input id="mbiemri" name="mbiemri" maxlength="100" value="<?= h($values['mbiemri']) ?>" required></div>
-        <div class="form-field"><label for="specializimi">Specializimi <span>*</span></label><input id="specializimi" name="specializimi" maxlength="150" value="<?= h($values['specializimi']) ?>" required></div>
+        <div class="form-field"><label for="specializimi">Specializimi <span>*</span></label><input id="specializimi" name="specializimi" list="specializimet-e-klinikes" maxlength="150" value="<?= h($values['specializimi']) ?>" required><datalist id="specializimet-e-klinikes"><?php foreach (clinic_specialization_options() as $specialization): ?><option value="<?= h($specialization) ?>"><?php endforeach; ?></datalist></div>
         <div class="form-field"><label for="telefoni">Numri i telefonit <span>*</span></label><input id="telefoni" name="telefoni" maxlength="30" value="<?= h($values['telefoni']) ?>" required></div>
         <div class="form-field"><label for="email">Email <small>(opsional)</small></label><input id="email" name="email" type="email" maxlength="190" value="<?= h($values['email']) ?>"></div>
-        <div class="form-field"><label for="nr_dhome">Kabineti / Dhoma</label><input id="nr_dhome" name="nr_dhome" maxlength="30" placeholder="p.sh. Kabineti 102" value="<?= h($values['nr_dhome']) ?>"></div>
+        <div class="form-field"><label for="nr_dhome">Dhoma</label><select id="nr_dhome" name="nr_dhome"><option value="">Zgjidhni dhomën</option><?php foreach (clinic_room_options() as $roomNumber => $roomLabel): ?><option value="<?= h($roomNumber) ?>" <?= $values['nr_dhome'] === $roomNumber ? 'selected' : '' ?>><?= h($roomLabel) ?></option><?php endforeach; ?></select></div>
         <div class="form-field"><label for="orari_punes">Orari i punës</label><input id="orari_punes" name="orari_punes" maxlength="120" value="<?= h($values['orari_punes']) ?>"></div>
         <div class="form-field"><label for="tarifa_bazike">Tarifa e konsultës (€)</label><input id="tarifa_bazike" name="tarifa_bazike" type="number" step="0.01" min="0" value="<?= h($values['tarifa_bazike']) ?>"></div>
     </div>

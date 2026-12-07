@@ -337,16 +337,63 @@ function valid_patient_fields(array $input): array
     return [$values, $errors];
 }
 
+function clinic_room_options(): array
+{
+    $rooms = [];
+    foreach ([101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210] as $room) {
+        $rooms[(string) $room] = 'Dhoma ' . $room;
+    }
+    return $rooms;
+}
+
+function clinic_specialization_options(): array
+{
+    return [
+        'Mjekësi familjare', 'Kardiologji', 'Pediatri', 'Gjinekologji', 'Neurologji',
+        'Dermatologji', 'Stomatologji', 'Laborator', 'Diagnostikë', 'Kirurgji',
+        'Ortopedi', 'Oftalmologji', 'ORL', 'Tjetër',
+    ];
+}
+
+function reporting_period_range(string $period): array
+{
+    $today = new DateTimeImmutable('today');
+    if ($period === 'ditore') {
+        $start = $today;
+        $end = $today->modify('+1 day');
+    } elseif ($period === 'javore') {
+        $start = $today->modify('monday this week');
+        $end = $start->modify('+7 days');
+    } elseif ($period === 'vjetore') {
+        $start = $today->setDate((int) $today->format('Y'), 1, 1);
+        $end = $start->modify('+1 year');
+    } else {
+        $start = $today->modify('first day of this month');
+        $end = $start->modify('+1 month');
+    }
+    return ['nga' => $start->format('Y-m-d'), 'deri' => $end->format('Y-m-d')];
+}
+
+function normalize_clinic_room(string $room): string
+{
+    $room = trim($room);
+    if (preg_match('/(?:^|\D)(\d{3})$/u', $room, $matches) === 1) {
+        return $matches[1];
+    }
+    return $room;
+}
+
 function valid_doctor_fields(array $input): array
 {
     $tarifaRaw = str_replace(',', '.', trim((string) ($input['tarifa_bazike'] ?? '30.00')));
+    $room = normalize_clinic_room(trim((string) ($input['nr_dhome'] ?? '')));
     $values = [
         'emri' => trim((string) ($input['emri'] ?? '')),
         'mbiemri' => trim((string) ($input['mbiemri'] ?? '')),
         'specializimi' => trim((string) ($input['specializimi'] ?? '')),
         'telefoni' => trim((string) ($input['telefoni'] ?? '')),
         'email' => trim((string) ($input['email'] ?? '')),
-        'nr_dhome' => trim((string) ($input['nr_dhome'] ?? '')),
+        'nr_dhome' => $room,
         'orari_punes' => trim((string) ($input['orari_punes'] ?? '')),
         'tarifa_bazike' => is_numeric($tarifaRaw) ? number_format((float) $tarifaRaw, 2, '.', '') : '30.00',
     ];
@@ -367,8 +414,8 @@ function valid_doctor_fields(array $input): array
     if ($values['email'] !== '' && (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($values['email']) > 190)) {
         $errors[] = 'Shkruani një adresë email të vlefshme, deri në 190 karaktere.';
     }
-    if (mb_strlen($values['nr_dhome']) > 30) {
-        $errors[] = 'Numri i kabinetit duhet të ketë deri në 30 karaktere.';
+    if ($values['nr_dhome'] !== '' && !array_key_exists($values['nr_dhome'], clinic_room_options())) {
+        $errors[] = 'Zgjidhni një dhomë nga numrat e listuar.';
     }
     if (mb_strlen($values['orari_punes']) > 120) {
         $errors[] = 'Orari i punës duhet të ketë deri në 120 karaktere.';
