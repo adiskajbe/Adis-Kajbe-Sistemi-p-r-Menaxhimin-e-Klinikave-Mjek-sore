@@ -1,7 +1,12 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 
-if (!empty($_SESSION['auth_user']['id'])) {
+$forceReauthentication = ($_GET['reauth'] ?? '') === '1'
+    || !empty($_SESSION['require_reauthentication']);
+if ($forceReauthentication) {
+    $_SESSION['require_reauthentication'] = true;
+}
+if (!empty($_SESSION['auth_user']['id']) && !$forceReauthentication) {
     redirect_to('/index.php');
 }
 
@@ -68,6 +73,7 @@ if ($authReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 log_login_attempt($pdo, (int) $user['id_perdorues'], $user['email'], $ipAddress, 'success');
                 clear_login_rate_limits($pdo, $identity, $ipAddress);
                 session_regenerate_id(true);
+                unset($_SESSION['require_reauthentication']);
                 $_SESSION['auth_user'] = [
                     'id' => (int) $user['id_perdorues'],
                     'username' => $user['username'],
@@ -190,7 +196,7 @@ if ($authReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     </form>
                 <?php endif; ?>
 
-                <footer class="auth-footer">© <?= date('Y') ?> Klinika · Menaxhimi i Klinikave Mjekësore</footer>
+                <footer class="auth-footer"><a href="<?= h(APP_BASE_URL) ?>/">Kthehu te faqja e klinikës</a><span>© <?= date('Y') ?> Klinika · Menaxhimi i Klinikave Mjekësore</span></footer>
             </div>
         </section>
     </main>

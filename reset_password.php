@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="auth-layout auth-layout-setup">
     <section class="auth-visual" aria-label="Siguria e llogarisë">
         <a class="auth-brand" href="<?= h(APP_BASE_URL) ?>/login.php"><span class="auth-brand-mark" aria-hidden="true">+</span><span><strong>Klinika</strong><small>Menaxhimi i vizitave</small></span></a>
-        <div class="auth-visual-copy"><span class="auth-kicker">FJALËKALIM I RI</span><h1>Vendosni një fjalëkalim të fortë.</h1><p>Lidhja përdoret vetëm një herë dhe skadon pas 30 minutash.</p></div>
+        <div class="auth-visual-copy"><span class="auth-kicker">FJALËKALIM I RI</span><h1>Vendosni një fjalëkalim të fortë.</h1><p>Pas kodit të verifikimit, kjo faqe skadon pas 10 minutash.</p></div>
         <div class="auth-visual-footer"><span class="auth-shield" aria-hidden="true">✓</span> Fjalëkalimet ruhen me hash të sigurt</div>
     </section>
     <section class="auth-panel"><div class="auth-panel-inner">
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a class="button button-primary auth-submit" href="<?= h(APP_BASE_URL) ?>/login.php">Kthehu te kyçja</a>
         <?php elseif (!$tokenIsValid): ?>
             <div class="auth-notice auth-notice-error" role="alert">Lidhja është e pavlefshme ose ka skaduar.</div>
-            <a class="button button-secondary" href="<?= h(APP_BASE_URL) ?>/forgot_password.php">Kërko lidhje të re</a>
+            <a class="button button-secondary" href="<?= h(APP_BASE_URL) ?>/forgot_password.php">Kërko kod të ri</a>
         <?php else: ?>
         <form class="auth-form" action="<?= h(APP_BASE_URL) ?>/reset_password.php" method="post">
             <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>"><input type="hidden" name="token" value="<?= h($token) ?>">
