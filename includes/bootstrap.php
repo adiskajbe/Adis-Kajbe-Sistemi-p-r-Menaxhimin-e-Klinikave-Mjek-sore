@@ -29,7 +29,7 @@ try {
     $databaseError = 'Kontrolloni që MySQL është aktiv dhe databaza klinika_db është e disponueshme.';
 }
 
-$publicPages = ['login.php', 'setup.php', 'forgot_password.php', 'reset_password.php', 'logout.php'];
+$publicPages = ['site/index.php', 'login.php', 'setup.php', 'forgot_password.php', 'reset_password.php', 'logout.php'];
 $scriptPath = rawurldecode(str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '')));
 $basePrefix = rawurldecode(APP_BASE_URL) . '/';
 if ($basePrefix !== '/' && strpos($scriptPath, $basePrefix) === 0) {

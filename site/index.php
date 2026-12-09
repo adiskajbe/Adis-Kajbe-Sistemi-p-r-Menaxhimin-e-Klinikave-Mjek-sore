@@ -3,7 +3,6 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 $pageTitle = 'Klinika | Informacion dhe rezervim';
 $clinicUser = current_auth_user();
-$bookingUrl = APP_BASE_URL . (($clinicUser['role'] ?? '') === 'pacient' ? '/terminet/shto.php' : '/login.php');
 $clinicInfo = [
     'orari_klinikes' => '',
     'adresa_klinikes' => '',
@@ -32,6 +31,15 @@ if ($pdo instanceof PDO) {
         error_log('Leximi i katalogut publik të shërbimeve dështoi.');
     }
 }
+$serviceCount = count($publicServices);
+$serviceGridClass = match (true) {
+    $serviceCount === 1 => 'public-service-grid public-service-grid-single',
+    $serviceCount === 2 => 'public-service-grid public-service-grid-compact',
+    $serviceCount === 3 => 'public-service-grid public-service-grid-three',
+    default => 'public-service-grid',
+};
+$bookingNext = rawurlencode('/terminet/shto.php');
+$bookingUrl = APP_BASE_URL . '/login.php?reauth=1&next=' . $bookingNext;
 $portalUrl = APP_BASE_URL . match ((string) ($clinicUser['role'] ?? '')) {
     'admin' => '/index.php',
     'mjek' => '/panels/doctor.php',
@@ -78,8 +86,8 @@ $mapLink = $clinicInfo['adresa_klinikes'] !== ''
 
         <section class="intro section-pad" id="rreth-nesh"><div class="container intro-grid"><div class="intro-photo reveal"><img src="assets/img/patients.jpg" alt="Pajisje të përdorura në ambient klinik" loading="lazy"><div class="photo-stamp"><span aria-hidden="true">✳</span><strong>Kujdes me<br>vazhdimësi</strong></div><span class="photo-index">01 / RRETH KLINIKËS</span></div><div class="intro-copy reveal"><p class="eyebrow"><span class="eyebrow-line"></span> RRETH NESH</p><h2>Një pikënisje e qartë për <em>kujdesin tuaj.</em></h2><p class="body-copy">Këtu mund të njiheni me shërbimet, ekipin dhe mënyrën e rezervimit. Portali ju ndihmon të shihni terminet dhe informacionin e llogarisë suaj.</p><p class="body-copy muted-copy">Informacioni publik është për orientim. Për pyetje të veçanta rreth vizitës suaj, kontaktoni recepsionin.</p><a class="underlined-link" href="#kontakti">Shiko mënyrat e kontaktit <span aria-hidden="true">→</span></a><div class="intro-stats"><div><strong>01</strong><span>zgjidhni shërbimin</span></div><div><strong>02</strong><span>zgjidhni mjekun</span></div><div><strong>03</strong><span>rezervoni vizitën</span></div></div></div></div></section>
 
-        <section class="services section-pad" id="sherbimet"><div class="container"><div class="section-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> SHËRBIMET</p><h2>Gjeni shërbimin <em>që ju nevojitet.</em></h2></div><p class="body-copy">Lista paraqet shërbimet aktive në katalogun e klinikës.</p></div>
-            <div class="service-grid public-service-grid">
+        <section class="services section-pad" id="sherbimet"><div class="container"><div class="section-heading reveal"><div><p class="eyebrow"><span class="eyebrow-line"></span> SHËRBIMET</p><h2>Gjeni <?= $serviceCount === 1 ? 'shërbimin' : 'shërbimet' ?> <em><?= $serviceCount === 1 ? 'që ju nevojitet.' : 'që ju nevojiten.' ?></em></h2></div><p class="body-copy">Lista paraqet shërbimet aktive në katalogun e klinikës.</p></div>
+            <div class="service-grid <?= h($serviceGridClass) ?>">
             <?php if ($publicServices): foreach ($publicServices as $index => $service): ?>
                 <article class="service-card reveal"><div class="service-number"><?= h(str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT)) ?> <span>/ <?= h(str_pad((string) count($publicServices), 2, '0', STR_PAD_LEFT)) ?></span></div><div class="icon-box"><span aria-hidden="true">✚</span></div><h3><?= h($service['emri']) ?></h3><p><?= h($service['kategoria']) ?><?php if ((int) $service['kohezgjatja_min'] > 0): ?> · Kohëzgjatja orientuese <?= h($service['kohezgjatja_min']) ?> minuta<?php endif; ?></p><a href="<?= h($bookingUrl) ?>" aria-label="Rezervo shërbimin <?= h($service['emri']) ?>">→</a></article>
             <?php endforeach; else: ?>

@@ -3,6 +3,19 @@ require_once __DIR__ . '/includes/bootstrap.php';
 
 $forceReauthentication = ($_GET['reauth'] ?? '') === '1'
     || !empty($_SESSION['require_reauthentication']);
+$requestedNextPath = (string) ($_GET['next'] ?? '');
+if ($requestedNextPath !== '/terminet/shto.php') {
+    $requestedNextPath = '';
+}
+$loginQuery = [];
+if ($forceReauthentication) {
+    $loginQuery['reauth'] = '1';
+}
+if ($requestedNextPath !== '') {
+    $loginQuery['next'] = $requestedNextPath;
+}
+$loginAction = APP_BASE_URL . '/login.php'
+    . ($loginQuery ? '?' . http_build_query($loginQuery) : '');
 if ($forceReauthentication) {
     $_SESSION['require_reauthentication'] = true;
 }
@@ -90,6 +103,10 @@ if ($authReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!empty($user['must_change_password'])) {
                     redirect_to('/change_password.php');
                 }
+                $nextPath = safe_login_return_path($requestedNextPath, (string) $user['role']);
+                if ($nextPath !== null) {
+                    redirect_to($nextPath);
+                }
                 $dashboards = [
                     'admin' => '/index.php',
                     'mjek' => '/panels/doctor.php',
@@ -170,7 +187,7 @@ if ($authReady && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         <a class="button button-primary auth-submit" href="<?= h(APP_BASE_URL) ?>/setup.php">Nis konfigurimin <span aria-hidden="true">→</span></a>
                     </div>
                 <?php else: ?>
-                    <form class="auth-form" action="<?= h(APP_BASE_URL) ?>/login.php" method="post">
+                    <form class="auth-form" action="<?= h($loginAction) ?>" method="post">
                         <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                         <div class="auth-field">
                             <label for="identity">Email ose emri i përdoruesit</label>
