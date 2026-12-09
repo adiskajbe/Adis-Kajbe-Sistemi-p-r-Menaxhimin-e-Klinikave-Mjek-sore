@@ -135,7 +135,7 @@ if (isset($pdo) && $pdo instanceof PDO && $authUser) {
     <div class="app-shell">
         <aside class="app-sidebar" id="app-sidebar" aria-label="Menyja kryesore">
             <div class="sidebar-head">
-                <a class="brand" href="<?= h(APP_BASE_URL . $homeHref) ?>">
+                <a class="brand" href="<?= h(APP_BASE_URL . '/') ?>" aria-label="Kthehu te faqja publike e klinikës">
                     <span class="brand-mark" aria-hidden="true">+</span>
                     <span class="brand-text">Klinika</span>
                 </a>
