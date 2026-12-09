@@ -42,6 +42,17 @@ function valid_csrf_token($submittedToken): bool
         && hash_equals($_SESSION['csrf_token'], $submittedToken);
 }
 
+function safe_login_return_path(string $path, string $role): ?string
+{
+    $allowedRolesByPath = [
+        '/terminet/shto.php' => ['admin', 'recepsionist', 'pacient'],
+    ];
+    if (!isset($allowedRolesByPath[$path]) || !in_array($role, $allowedRolesByPath[$path], true)) {
+        return null;
+    }
+    return $path;
+}
+
 function current_auth_user(): ?array
 {
     return isset($_SESSION['auth_user']) && is_array($_SESSION['auth_user'])
@@ -430,12 +441,16 @@ function valid_appointment_fields(array $input): array
 {
     $patientId = filter_var((string) ($input['id_pacienti'] ?? ''), FILTER_VALIDATE_INT);
     $doctorId = filter_var((string) ($input['id_mjeku'] ?? ''), FILTER_VALIDATE_INT);
-    $duration = filter_var((string) ($input['kohezgjatja_min'] ?? '30'), FILTER_VALIDATE_INT);
+    $durationInput = $input['kohezgjatja_min'] ?? '30';
+    $duration = is_scalar($durationInput)
+        ? filter_var((string) $durationInput, FILTER_VALIDATE_INT)
+        : false;
+    $durationIsValid = $duration !== false && $duration >= 10 && $duration <= 240;
     $values = [
         'id_pacienti' => $patientId !== false && $patientId > 0 ? (int) $patientId : 0,
         'id_mjeku' => $doctorId !== false && $doctorId > 0 ? (int) $doctorId : 0,
         'data_ora' => trim((string) ($input['data_ora'] ?? '')),
-        'kohezgjatja_min' => ($duration !== false && $duration >= 10 && $duration <= 240) ? (int) $duration : 30,
+        'kohezgjatja_min' => $durationIsValid ? (int) $duration : 30,
         'lloji_vizites' => trim((string) ($input['lloji_vizites'] ?? 'Kontrollë e përgjithshme')),
         'arsyeja' => trim((string) ($input['arsyeja'] ?? '')),
         'statusi' => trim((string) ($input['statusi'] ?? 'planifikuar')),
@@ -445,6 +460,10 @@ function valid_appointment_fields(array $input): array
         $values['lloji_vizites'] = 'Kontrollë e përgjithshme';
     }
     $errors = [];
+
+    if (!$durationIsValid) {
+        $errors[] = 'Kohëzgjatja duhet të jetë numër i plotë nga 10 deri në 240 minuta.';
+    }
 
     if ($values['id_pacienti'] < 1) {
         $errors[] = 'Zgjidhni një pacient të vlefshëm.';
@@ -548,18 +567,40 @@ function doctor_exists(PDO $pdo, int $id): bool
     return (bool) $statement->fetchColumn();
 }
 
-function appointment_time_conflicts(PDO $pdo, int $doctorId, string $dateTime, ?int $exceptId = null): bool
+function appointment_intervals_overlap(string $firstStart, int $firstDuration, string $secondStart, int $secondDuration): bool
 {
-    $sql = "SELECT COUNT(*) FROM termini
-            WHERE id_mjeku = :doctor AND data_ora = :date_time AND statusi IN ('planifikuar', 'konfirmuar', 'ne_pritje')";
-    $params = ['doctor' => $doctorId, 'date_time' => $dateTime];
+    try {
+        $firstStartAt = new DateTimeImmutable($firstStart);
+        $firstEndAt = $firstStartAt->modify('+' . $firstDuration . ' minutes');
+        $secondStartAt = new DateTimeImmutable($secondStart);
+        $secondEndAt = $secondStartAt->modify('+' . $secondDuration . ' minutes');
+        return $firstStartAt < $secondEndAt && $firstEndAt > $secondStartAt;
+    } catch (Throwable $exception) {
+        return false;
+    }
+}
+
+function appointment_time_conflicts(PDO $pdo, int $doctorId, string $dateTime, int $duration = 30, ?int $exceptId = null): bool
+{
+    $start = new DateTimeImmutable($dateTime);
+    $end = $start->modify('+' . $duration . ' minutes');
+    $sql = "SELECT 1 FROM termini
+            WHERE id_mjeku = :doctor
+              AND data_ora < :new_end
+              AND DATE_ADD(data_ora, INTERVAL kohezgjatja_min MINUTE) > :new_start
+              AND statusi IN ('planifikuar', 'konfirmuar', 'ne_pritje')";
+    $params = [
+        'doctor' => $doctorId,
+        'new_start' => $start->format('Y-m-d H:i:s'),
+        'new_end' => $end->format('Y-m-d H:i:s'),
+    ];
     if ($exceptId !== null) {
         $sql .= ' AND id_termini <> :except_id';
         $params['except_id'] = $exceptId;
     }
-    $statement = $pdo->prepare($sql);
+    $statement = $pdo->prepare($sql . ' LIMIT 1');
     $statement->execute($params);
-    return (int) $statement->fetchColumn() > 0;
+    return (bool) $statement->fetchColumn();
 }
 
 function appointment_datetime_for_database(string $value): string

@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $appointment) {
         }
         $databaseDate = appointment_datetime_for_database($values['data_ora']);
         if (!$errors && in_array($values['statusi'], ['planifikuar', 'konfirmuar', 'ne_pritje'], true)
-            && appointment_time_conflicts($pdo, $values['id_mjeku'], $databaseDate, (int) $id)) {
+            && appointment_time_conflicts($pdo, $values['id_mjeku'], $databaseDate, $values['kohezgjatja_min'], (int) $id)) {
             $errors[] = 'Mjeku ka një termin tjetër aktiv në këtë datë dhe orë.';
         }
     }
