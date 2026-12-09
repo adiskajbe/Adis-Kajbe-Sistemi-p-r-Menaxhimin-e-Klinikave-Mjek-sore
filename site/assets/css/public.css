@@ -4,7 +4,11 @@
 .demo-notice strong { flex: 0 0 auto; color: #0f6655; }
 .demo-notice span { line-height: 1.55; }
 .public-service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.public-service-grid-single { grid-template-columns: minmax(0, 520px); justify-content: center; }
+.public-service-grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 960px; margin-inline: auto; }
+.public-service-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .public-service-grid .service-card { min-height: 250px; }
+.public-service-grid .service-card h3 { text-transform: capitalize; }
 .public-service-grid .icon-box > span { font-size: 20px; }
 .public-note { margin: 22px 0 0; color: #77877f; font-size: 11px; line-height: 1.7; }
 .public-team { padding: 100px 0; background: #f4f7f3; }
@@ -59,6 +63,8 @@
 .contact-hint { margin: 0; color: #bed2c7; font-size: 11px; line-height: 1.7; }
 @media (max-width: 1040px) {
   .public-service-grid, .public-doctor-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .public-service-grid-single { grid-template-columns: minmax(0, 520px); }
+  .public-service-grid-compact { max-width: 760px; }
   .faq-layout { gap: 6%; }
 }
 @media (max-width: 760px) {
